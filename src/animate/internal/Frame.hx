@@ -54,6 +54,8 @@ class Frame implements IFlxDestroyable
 
 	public var tween:Tween;
 
+	var drawCommand:AnimateDrawCommand;
+
 	public function new(?layer:Layer)
 	{
 		this.elements = [];
@@ -61,6 +63,8 @@ class Frame implements IFlxDestroyable
 		this.layer = layer;
 		this.duration = 1;
 		this.index = 0;
+
+		drawCommand = new AnimateDrawCommand();
 	}
 
 	/**
@@ -492,8 +496,14 @@ class Frame implements IFlxDestroyable
 
 	public function draw(camera:FlxCamera, currentFrame:Int, parentMatrix:FlxMatrix, ?command:AnimateDrawCommand)
 	{
-		if (command != null)
-			command.prepareFrameCommand(this);
+		drawCommand.copyFrom(command);
+		command = drawCommand;
+		command.prepareFrameCommand(this);
+
+		if (!command.isVisible())
+		{
+			return;
+		}
 
 		if (_dirty)
 		{
@@ -536,6 +546,7 @@ class Frame implements IFlxDestroyable
 	{
 		elements = FlxDestroyUtil.destroyArray(elements);
 		sound = FlxDestroyUtil.destroy(sound);
+		drawCommand = FlxDestroyUtil.destroy(drawCommand);
 		_soundData = null;
 		layer = null;
 
